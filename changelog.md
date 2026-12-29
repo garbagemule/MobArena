@@ -12,6 +12,7 @@ These changes will (most likely) be included in the next version.
 
 ## [Unreleased]
 ### Fixed
+- Emptying a bucket on stairs or other waterloggable blocks in a protected arena no longer leaves water behind or removes the neighboring block.
 - Leaderboards logic now evaluates block state in an on-demand fashion instead of relying on potentially stale state from the beginning of the session. Signs now update much more reliably, and this seems to have fixed a long-standing bug of leaderboards "breaking" between sessions.
 
 ## [0.109] - 2024-10-13

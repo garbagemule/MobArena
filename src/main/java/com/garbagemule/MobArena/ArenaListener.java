@@ -26,6 +26,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Sign;
+import org.bukkit.block.data.Waterlogged;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.AbstractHorse;
 import org.bukkit.entity.AnimalTamer;
@@ -1117,17 +1118,38 @@ public class ArenaListener
     }
 
     public void onPlayerBucketEmpty(PlayerBucketEmptyEvent event) {
+        if (event.isCancelled())
+            return;
+
         if (!arena.getReadyPlayersInLobby().contains(event.getPlayer()) && !arena.inArena(event.getPlayer()))
             return;
 
         if (!arena.isRunning()) {
-            event.getBlockClicked().getRelative(event.getBlockFace()).setType(Material.AIR);
             event.setCancelled(true);
             return;
         }
 
-        Block liquid = event.getBlockClicked().getRelative(event.getBlockFace());
-        arena.addBlock(liquid);
+        Block target = bucketTarget(event);
+        // Cleanup turns tracked blocks into air, so never track a waterlogged block.
+        if (target.getBlockData() instanceof Waterlogged) {
+            if (protect) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+        arena.addBlock(target);
+    }
+
+    private Block bucketTarget(PlayerBucketEmptyEvent event) {
+        try {
+            Block target = event.getBlock();
+            if (target != null) {
+                return target;
+            }
+        } catch (NoSuchMethodError ignored) {
+            // Older Spigot versions only report the clicked block and face.
+        }
+        return event.getBlockClicked().getRelative(event.getBlockFace());
     }
 
     public void onPlayerInteract(PlayerInteractEvent event) {
