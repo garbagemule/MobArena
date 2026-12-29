@@ -976,6 +976,9 @@ public class ArenaImpl implements Arena
 
         specPlayers.add(p);
         plugin.getArenaMaster().addPlayer(p, this);
+        if (running) {
+            scoreboard.showTo(p);
+        }
 
         messenger.tell(p, Msg.SPEC_PLAYER_SPECTATE);
         movingPlayers.remove(p);

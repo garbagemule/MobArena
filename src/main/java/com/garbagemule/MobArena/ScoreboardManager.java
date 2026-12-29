@@ -40,9 +40,14 @@ public class ScoreboardManager {
         /* Set the player's scoreboard and give them an initial non-zero
          * score. This is necessary due to either Minecraft or Bukkit
          * not wanting to show non-zero scores initially. */
-        scoreboards.put(player, player.getScoreboard());
-        player.setScoreboard(scoreboard);
+        showTo(player);
         kills.getScore(player.getName()).setScore(8);
+    }
+
+    void showTo(Player player) {
+        // Spectators can stay across sessions. Keep their original scoreboard until they leave.
+        scoreboards.putIfAbsent(player, player.getScoreboard());
+        player.setScoreboard(scoreboard);
     }
 
     /**
@@ -127,6 +132,7 @@ public class ScoreboardManager {
          * It is necessary to delay the reset of the player scores, and the
          * reset is necessary because of non-zero crappiness. */
         resetKills();
+        arena.getSpectators().forEach(this::showTo);
         arena.scheduleTask(this::resetPlayerScores, 1);
     }
 
@@ -151,6 +157,7 @@ public class ScoreboardManager {
             super(arena);
         }
         void addPlayer(Player player) {}
+        void showTo(Player player) {}
         void removePlayer(Player player) {}
         void addKill(Player player) {}
         void death(Player player) {}
